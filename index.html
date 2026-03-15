@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Attrition Dashboard</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        
+        <!-- HEADER -->
+        <header class="dashboard-header">
+            <div class="header-left">
+                <h1>HR Attrition</h1>
+                <div class="header-tabs">
+                    <button class="tab active" id="tab-descriptive">Descriptive Dashboard <i class="fa-solid fa-chart-pie"></i></button>
+                    <button class="tab" id="tab-predictive">Predictive Dashboard <i class="fa-solid fa-chart-line"></i></button>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="btn-export" class="tab" style="background: rgba(0, 229, 255, 0.15); color: var(--accent-cyan); border: 1px solid rgba(0, 229, 255, 0.3);">
+                    Export Report <i class="fa-solid fa-file-export"></i>
+                </button>
+                <div class="user-profile">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=random" alt="User Profile" class="avatar">
+                    <span>Admin User <i class="fa-solid fa-caret-down" style="margin-left:5px; color:var(--text-muted);"></i></span>
+                </div>
+            </div>
+        </header>
+
+        <!-- DESCRIPTIVE DASHBOARD -->
+        <main id="view-descriptive" class="dashboard-grid">
+            
+            <!-- KPIs ROW -->
+            <section class="kpi-group">
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Total Staff</span>
+                        <h2 class="kpi-value" id="kpi-total">0</h2>
+                    </div>
+                </div>
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon attr"><i class="fa-solid fa-person-walking-arrow-right"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Total Attrition</span>
+                        <h2 class="kpi-value highlight" id="kpi-attrition">0</h2>
+                    </div>
+                </div>
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon active"><i class="fa-solid fa-hourglass-half"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Total Active</span>
+                        <h2 class="kpi-value" id="kpi-active">0</h2>
+                    </div>
+                </div>
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon rate"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Attrition Rate</span>
+                        <h2 class="kpi-value text-glow" id="kpi-rate">0%</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LEFT COLUMN: DEMOGRAPHY -->
+            <section class="panel demography glassmorphism">
+                <h3 class="panel-title pink-text">Demography</h3>
+                <div class="panel-header-stats">
+                    <div class="stat-box">
+                        <p>ATTRITION <br><span>by Age Range</span></p>
+                    </div>
+                    <div class="stat-box right">
+                        <p>AVERAGE <br><span>Age</span></p>
+                        <h3 id="avg-age">0.0</h3>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 200px;">
+                    <canvas id="ageChart"></canvas>
+                </div>
+                
+                <div class="filter-section">
+                    <p class="filter-label">>> Select Gender >></p>
+                    <div class="gender-toggle">
+                        <button class="gender-btn all active" data-gender="All">All <i class="fa-solid fa-users"></i></button>
+                        <button class="gender-btn female" data-gender="Female">Female <i class="fa-solid fa-person-dress"></i></button>
+                        <button class="gender-btn male" data-gender="Male">Male <i class="fa-solid fa-person"></i></button>
+                    </div>
+                </div>
+
+                <div class="mini-stat-bar">
+                    <p>ATTRITION <br><span>by Gender</span></p>
+                    <div class="d-flex align-center gap-2">
+                        <span class="pink-text" id="attr-female">Female 0</span>
+                        <span>/</span>
+                        <span class="blue-text" id="attr-male">Male 0</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTER COLUMN: RATINGS -->
+            <section class="panel ratings glassmorphism">
+                <h3 class="panel-title orange-text">Ratings</h3>
+                <div class="panel-header-stats">
+                    <div class="stat-box">
+                        <p>ATTRITION <br><span>by Staff Performance</span></p>
+                    </div>
+                    <div class="stat-box right">
+                        <p>AVERAGE <br><span>Performance Rating</span></p>
+                        <h3 id="avg-perf">0.0</h3>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 150px;">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+
+                <div class="satisfaction-group mt-4">
+                    <p>ATTRITION <br><span>by Staff Satisfaction</span></p>
+                    <div class="satisfaction-layout">
+                        <div class="satisfaction-legend" id="satisfaction-legend">
+                            <!-- Populated by JS -->
+                        </div>
+                        <div class="chart-container donought-container">
+                            <canvas id="satisfactionChart"></canvas>
+                            <div class="center-text">
+                                <p>AVERAGE</p>
+                                <h4 id="avg-satisfaction">0.0</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: JOB DETAILS -->
+            <section class="panel job-details glassmorphism">
+                <h3 class="panel-title cyan-text">Job Details</h3>
+                <div class="panel-header-stats">
+                    <div class="stat-box">
+                        <p>ATTRITION <br><span>by Year of Service</span></p>
+                    </div>
+                    <div class="stat-box right">
+                        <p>AVERAGE <br><span>Year of Service</span></p>
+                        <h3 id="avg-yos">0.0</h3>
+                    </div>
+                </div>
+                <div class="chart-container" style="height: 120px;">
+                    <canvas id="yosChart"></canvas>
+                </div>
+
+                <div class="salary-group mt-4">
+                    <div class="d-flex justify-between w-100 mb-2">
+                        <p>ATTRITION <br><span>by Salary Range</span></p>
+                        <div class="text-right">
+                            <p>AVERAGE <br><span>Salary</span></p>
+                            <h3 id="avg-salary">$0</h3>
+                        </div>
+                    </div>
+                    <!-- Since we don't have exactly 4 circular gauges easily without complex Chart.js plugins, we'll use a single grouped bar chart or doughnut for salary ranges here -->
+                    <div class="chart-container donought-container" style="height: 120px;">
+                         <canvas id="salaryChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="filter-section mt-4">
+                    <p class="filter-label">>> Select Job Role >></p>
+                    <select id="jobRoleFilter" class="glass-select">
+                        <option value="All">All Roles</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+
+                <div class="bottom-charts-grid mt-4">
+                    <div>
+                        <p class="small-title">ATTRITION <br><span>by Department</span></p>
+                        <div class="chart-container" style="height: 120px;">
+                            <canvas id="deptChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="small-title">ATTRITION <br><span>by Job Role</span></p>
+                        <div class="chart-container" style="height: 120px;">
+                            <canvas id="roleChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+
+        <!-- PREDICTIVE DASHBOARD -->
+        <main id="view-predictive" class="dashboard-grid hidden">
+            
+            <!-- KPIs ROW -->
+            <section class="kpi-group">
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon active"><i class="fa-solid fa-users-viewfinder"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Active Monitored</span>
+                        <h2 class="kpi-value" id="pred-active">0</h2>
+                    </div>
+                </div>
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon attr"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">High Flight Risk</span>
+                        <h2 class="kpi-value highlight" id="pred-high-risk">0</h2>
+                    </div>
+                </div>
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon rate"><i class="fa-solid fa-percent"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Avg Risk Score</span>
+                        <h2 class="kpi-value text-glow" id="pred-avg-risk">0%</h2>
+                    </div>
+                </div>
+                <div class="kpi-card glassmorphism">
+                    <div class="kpi-icon" style="background: rgba(41, 121, 255, 0.15); color: var(--accent-blue);"><i class="fa-solid fa-money-bill-trend-up"></i></div>
+                    <div class="kpi-info">
+                        <span class="kpi-label">Value at Risk</span>
+                        <h2 class="kpi-value" id="pred-cost-risk">$0</h2>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LEFT COLUMN: RISK FACTORS -->
+            <section class="panel glassmorphism" style="grid-column: span 1;">
+                <h3 class="panel-title purple-text">Top Attrition Predictors <i class="fa-solid fa-brain"></i></h3>
+                <p class="small-title mb-2">Model Feature Importance (Weights)</p>
+                <div class="chart-container" style="height: 250px;">
+                    <canvas id="featureImportanceChart"></canvas>
+                </div>
+                
+                <div class="mt-4">
+                    <h4 class="mb-2">Risk Distribution</h4>
+                    <div class="chart-container" style="height: 180px;">
+                        <canvas id="riskDistChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: WATCHLIST -->
+            <section class="panel glassmorphism" style="grid-column: span 2;">
+                <h3 class="panel-title pink-text">High Flight Risk Watchlist <i class="fa-solid fa-clipboard-list"></i></h3>
+                <div class="table-responsive">
+                    <table class="watchlist-table">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Department</th>
+                                <th>Job Role</th>
+                                <th>Salary</th>
+                                <th>Overtime</th>
+                                <th>Satisfaction (1-4)</th>
+                                <th>Risk Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchlist-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- LOADING OVERLAY -->
+        <div id="loader" class="loader-overlay glassmorphism">
+            <div class="spinner"></div>
+            <p>Processing HR Analytics Data...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <!-- Papaparse for CSV parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
